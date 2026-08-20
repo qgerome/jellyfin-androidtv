@@ -92,6 +92,7 @@ public class VideoManager {
 
     private final UserPreferences userPreferences = KoinJavaComponent.get(UserPreferences.class);
     private final HttpDataSource.Factory exoPlayerHttpDataSourceFactory = KoinJavaComponent.get(HttpDataSource.Factory.class);
+    private final SubtitleOffsetHolder subtitleOffsetHolder = new SubtitleOffsetHolder();
 
     public VideoManager(@NonNull Activity activity, @NonNull View view, @NonNull PlaybackOverlayFragmentHelper helper) {
         mActivity = activity;
@@ -243,9 +244,9 @@ public class VideoManager {
             DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory);
             mediaSourceFactory.setSubtitleParserFactory(assSubtitleParserFactory);
             exoPlayerBuilder.setMediaSourceFactory(mediaSourceFactory);
-            exoPlayerBuilder.setRenderersFactory(new AssRenderersFactory(assHandler, defaultRendererFactory));
+            exoPlayerBuilder.setRenderersFactory(new SubtitleOffsetRenderersFactory(new AssRenderersFactory(assHandler, defaultRendererFactory), subtitleOffsetHolder));
         } else {
-            exoPlayerBuilder.setRenderersFactory(defaultRendererFactory);
+            exoPlayerBuilder.setRenderersFactory(new SubtitleOffsetRenderersFactory(defaultRendererFactory, subtitleOffsetHolder));
             exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory));
         }
 
@@ -598,6 +599,15 @@ public class VideoManager {
         Timber.d("Setting playback speed: %f", speed);
 
         mExoPlayer.setPlaybackParameters(new PlaybackParameters(speed));
+    }
+
+    public long getSubtitleOffsetMs() {
+        return subtitleOffsetHolder.getOffsetMs();
+    }
+
+    public void setSubtitleOffsetMs(long offsetMs) {
+        Timber.d("Setting subtitle offset: %d ms", offsetMs);
+        subtitleOffsetHolder.setOffsetMs(offsetMs);
     }
 
     public void destroy() {
