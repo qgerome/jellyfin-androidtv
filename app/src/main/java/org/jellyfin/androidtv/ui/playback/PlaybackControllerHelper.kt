@@ -59,8 +59,10 @@ fun PlaybackController.setSubtitleIndex(index: Int, force: Boolean = false) {
 	// Already using this subtitle index
 	if (mCurrentOptions.subtitleStreamIndex == index && !force) return
 
-	// The subtitle offset is specific to a single subtitle track
-	setSubtitleOffsetMs(0)
+	// The subtitle offset is specific to a single subtitle track: only reset it when the
+	// track actually changes. A forced re-application of the same track (onPrepared issues
+	// one on every unpause, out-of-buffer seek and rebuffer) must keep the user's offset.
+	if (mCurrentOptions.subtitleStreamIndex != index) setSubtitleOffsetMs(0)
 
 	// Save subtitle language preference for restoration after NextUp screen
 	val videoQueueManager by fragment.inject<VideoQueueManager>()

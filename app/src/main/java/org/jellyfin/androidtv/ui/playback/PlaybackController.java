@@ -645,6 +645,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         mCurrentOptions.setAudioStreamIndex(null); // reset audio stream index to allow auto selection on new item
 
         mStartPosition = position;
+
+        // Detect same-item stream rebuilds (e.g. the transcode path of an audio track
+        // switch) before mCurrentStreamInfo is replaced below
+        boolean itemChanged = mCurrentStreamInfo == null || !item.getId().equals(mCurrentStreamInfo.getItemId());
+
         mCurrentStreamInfo = response;
         mCurrentOptions.setMediaSourceId(response.getMediaSource().getId());
 
@@ -695,8 +700,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         // set playback speed to user selection, or 1 if we're watching live-tv
         if (mVideoManager != null) {
             mVideoManager.setPlaybackSpeed(isLiveTv() ? 1.0f : mRequestedPlaybackSpeed);
-            // the subtitle offset is transient and only applies to a single item
-            mVideoManager.setSubtitleOffsetMs(0);
+            // the subtitle offset is transient and only applies to a single item;
+            // keep it across same-item stream rebuilds (e.g. audio track switches)
+            if (itemChanged) mVideoManager.setSubtitleOffsetMs(0);
         }
 
         if (mFragment != null) mFragment.updateDisplay();
