@@ -184,6 +184,23 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         }
     }
 
+    public long getSubtitleOffsetMs() {
+        if (hasInitializedVideoManager()) {
+            return mVideoManager.getSubtitleOffsetMs();
+        }
+        return 0;
+    }
+
+    public void setSubtitleOffsetMs(long offsetMs) {
+        if (hasInitializedVideoManager()) {
+            mVideoManager.setSubtitleOffsetMs(offsetMs);
+        }
+    }
+
+    public boolean isBurningSubs() {
+        return burningSubs;
+    }
+
     public BaseItemDto getCurrentlyPlayingItem() {
         return mItems.size() > mCurrentIndex ? mItems.get(mCurrentIndex) : null;
     }
@@ -676,8 +693,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         }
 
         // set playback speed to user selection, or 1 if we're watching live-tv
-        if (mVideoManager != null)
+        if (mVideoManager != null) {
             mVideoManager.setPlaybackSpeed(isLiveTv() ? 1.0f : mRequestedPlaybackSpeed);
+            // the subtitle offset is transient and only applies to a single item
+            mVideoManager.setSubtitleOffsetMs(0);
+        }
 
         if (mFragment != null) mFragment.updateDisplay();
 
