@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#E6101010"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/subtitle_offset_decrease"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="-0.1 s" />
+
+        <Button
+            android:id="@+id/subtitle_offset_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="96dp"
+            tools:text="+0.0 s" />
+
+        <Button
+            android:id="@+id/subtitle_offset_increase"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="+0.1 s" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:text="@string/subtitle_offset_hint"
+        android:textSize="12sp" />
+</LinearLayout>
