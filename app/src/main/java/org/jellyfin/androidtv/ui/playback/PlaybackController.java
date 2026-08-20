@@ -50,6 +50,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.UUID;
 
 import kotlin.Lazy;
 import timber.log.Timber;
@@ -75,6 +76,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private PlaybackState mPlaybackState = PlaybackState.IDLE;
 
     private StreamInfo mCurrentStreamInfo;
+    // id of the item the last startItem() ran for; unlike mCurrentStreamInfo this survives
+    // stop(), so same-item stream rebuilds can be told apart from genuinely new items
+    private UUID mLastStartedItemId;
 
     private final InteractionTrackerViewModel interactionTracker;
 
@@ -647,8 +651,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         mStartPosition = position;
 
         // Detect same-item stream rebuilds (e.g. the transcode path of an audio track
-        // switch) before mCurrentStreamInfo is replaced below
-        boolean itemChanged = mCurrentStreamInfo == null || !item.getId().equals(mCurrentStreamInfo.getItemId());
+        // switch); mCurrentStreamInfo can't be used here because stop() nulls it before
+        // every restart
+        boolean itemChanged = !item.getId().equals(mLastStartedItemId);
 
         mCurrentStreamInfo = response;
         mCurrentOptions.setMediaSourceId(response.getMediaSource().getId());
@@ -704,6 +709,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             // keep it across same-item stream rebuilds (e.g. audio track switches)
             if (itemChanged) mVideoManager.setSubtitleOffsetMs(0);
         }
+        // stamped only after the retry early-returns above, so a retried start still counts as a new item
+        mLastStartedItemId = item.getId();
 
         if (mFragment != null) mFragment.updateDisplay();
 
