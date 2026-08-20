@@ -50,6 +50,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.UUID;
 
 import kotlin.Lazy;
 import timber.log.Timber;
@@ -75,6 +76,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private PlaybackState mPlaybackState = PlaybackState.IDLE;
 
     private StreamInfo mCurrentStreamInfo;
+    // id of the item the last startItem() ran for; unlike mCurrentStreamInfo this survives
+    // stop(), so same-item stream rebuilds can be told apart from genuinely new items
+    private UUID mLastStartedItemId;
 
     private final InteractionTrackerViewModel interactionTracker;
 
@@ -182,6 +186,23 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         if (hasInitializedVideoManager()) {
             mVideoManager.setPlaybackSpeed(speed);
         }
+    }
+
+    public long getSubtitleOffsetMs() {
+        if (hasInitializedVideoManager()) {
+            return mVideoManager.getSubtitleOffsetMs();
+        }
+        return 0;
+    }
+
+    public void setSubtitleOffsetMs(long offsetMs) {
+        if (hasInitializedVideoManager()) {
+            mVideoManager.setSubtitleOffsetMs(offsetMs);
+        }
+    }
+
+    public boolean isBurningSubs() {
+        return burningSubs;
     }
 
     public BaseItemDto getCurrentlyPlayingItem() {
@@ -628,6 +649,12 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         mCurrentOptions.setAudioStreamIndex(null); // reset audio stream index to allow auto selection on new item
 
         mStartPosition = position;
+
+        // Detect same-item stream rebuilds (e.g. the transcode path of an audio track
+        // switch); mCurrentStreamInfo can't be used here because stop() nulls it before
+        // every restart
+        boolean itemChanged = !item.getId().equals(mLastStartedItemId);
+
         mCurrentStreamInfo = response;
         mCurrentOptions.setMediaSourceId(response.getMediaSource().getId());
 
@@ -676,8 +703,14 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         }
 
         // set playback speed to user selection, or 1 if we're watching live-tv
-        if (mVideoManager != null)
+        if (mVideoManager != null) {
             mVideoManager.setPlaybackSpeed(isLiveTv() ? 1.0f : mRequestedPlaybackSpeed);
+            // the subtitle offset is transient and only applies to a single item;
+            // keep it across same-item stream rebuilds (e.g. audio track switches)
+            if (itemChanged) mVideoManager.setSubtitleOffsetMs(0);
+        }
+        // stamped only after the retry early-returns above, so a retried start still counts as a new item
+        mLastStartedItemId = item.getId();
 
         if (mFragment != null) mFragment.updateDisplay();
 
