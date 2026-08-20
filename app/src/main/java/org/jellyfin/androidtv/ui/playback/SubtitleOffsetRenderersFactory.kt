@@ -46,6 +46,17 @@ internal class SubtitleOffsetRenderer(
 	override fun render(positionUs: Long, elapsedRealtimeUs: Long) {
 		super.render(positionUs + holder.offsetMs * 1000L, elapsedRealtimeUs)
 	}
+
+	// With a negative offset the delegate's cue-exhaustion clock lags the real position: it
+	// only reports ended once the SHIFTED position passes the last cue, which would delay
+	// STATE_ENDED (and next-episode auto-advance) by up to |offset| on a frozen last frame.
+	// Force the end signal once the stream is final; gated to offset < 0 so zero/positive
+	// offset behavior is untouched.
+	// Accepted limitation: wrapping defeats media3's instanceof-TextRenderer special-casing
+	// (RendererHolder never applies setFinalStreamEndPositionUs to the wrapper, and
+	// TextRenderer is final so a wrapper can never satisfy the check). Re-audit on media3
+	// upgrades.
+	override fun isEnded(): Boolean = super.isEnded() || (holder.offsetMs < 0L && isCurrentStreamFinal())
 }
 
 /**

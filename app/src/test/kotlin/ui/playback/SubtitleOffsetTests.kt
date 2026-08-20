@@ -69,6 +69,20 @@ class SubtitleOffsetTests : FunSpec({
 		verify { delegate.render(800_000L, 42L) }
 	}
 
+	test("SubtitleOffsetRenderer reports ended on a final stream when the offset is negative") {
+		val delegate = mockk<Renderer>(relaxed = true)
+		every { delegate.isEnded() } returns false
+		every { delegate.isCurrentStreamFinal() } returns true
+		val holder = SubtitleOffsetHolder()
+		val renderer = SubtitleOffsetRenderer(delegate, holder)
+
+		holder.offsetMs = -100L
+		renderer.isEnded() shouldBe true
+
+		holder.offsetMs = 0L
+		renderer.isEnded() shouldBe false
+	}
+
 	test("SubtitleOffsetRenderersFactory wraps text and ass renderers only") {
 		val textRenderer = mockk<TextRenderer>(relaxed = true)
 		val assRenderer = mockk<AssRenderer>(relaxed = true)
