@@ -5,13 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
+import android.widget.Toast
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.databinding.SubtitleOffsetPopupBinding
 import org.jellyfin.androidtv.ui.playback.PlaybackController
 import org.jellyfin.androidtv.ui.playback.SubtitleOffsetHolder
 import org.jellyfin.androidtv.ui.playback.overlay.CustomPlaybackTransportControlGlue
 import org.jellyfin.androidtv.ui.playback.overlay.VideoPlayerAdapter
-import org.jellyfin.androidtv.util.Utils
 import java.util.Locale
 
 class SubtitleOffsetAction(
@@ -31,11 +31,11 @@ class SubtitleOffsetAction(
 		view: View,
 	) {
 		if (playbackController.isBurningSubs) {
-			Utils.showToast(context, R.string.subtitle_offset_burned_in)
+			Toast.makeText(context, context.getString(R.string.subtitle_offset_burned_in), Toast.LENGTH_LONG).show()
 			return
 		}
 		if (playbackController.subtitleStreamIndex == -1) {
-			Utils.showToast(context, R.string.subtitle_offset_no_track)
+			Toast.makeText(context, context.getString(R.string.subtitle_offset_no_track), Toast.LENGTH_LONG).show()
 			return
 		}
 
@@ -43,13 +43,11 @@ class SubtitleOffsetAction(
 		dismissPopup()
 
 		val binding = SubtitleOffsetPopupBinding.inflate(LayoutInflater.from(context))
-		val stepSeconds = SubtitleOffsetHolder.STEP_MS / 1000f
-		binding.subtitleOffsetDecrease.text = String.format(Locale.US, "-%.1f s", stepSeconds)
-		binding.subtitleOffsetIncrease.text = String.format(Locale.US, "+%.1f s", stepSeconds)
+		binding.subtitleOffsetDecrease.text = formatSeconds(-SubtitleOffsetHolder.STEP_MS)
+		binding.subtitleOffsetIncrease.text = formatSeconds(SubtitleOffsetHolder.STEP_MS)
 
 		fun updateValueLabel() {
-			binding.subtitleOffsetValue.text =
-				String.format(Locale.US, "%+.1f s", playbackController.subtitleOffsetMs / 1000f)
+			binding.subtitleOffsetValue.text = formatSeconds(playbackController.subtitleOffsetMs)
 		}
 
 		binding.subtitleOffsetDecrease.setOnClickListener {
@@ -85,4 +83,6 @@ class SubtitleOffsetAction(
 	fun dismissPopup() {
 		popup?.dismiss()
 	}
+
+	private fun formatSeconds(ms: Long) = String.format(Locale.US, "%+.1f s", ms / 1000f)
 }

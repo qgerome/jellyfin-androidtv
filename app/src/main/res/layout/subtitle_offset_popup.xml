@@ -4,32 +4,41 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#E6101010"
+    android:background="@drawable/popup_menu_back"
     android:padding="16dp">
 
+    <!-- Forced LTR: the minus/value/plus order and the sign placement are numeric,
+         they must not flip in RTL locales -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:layoutDirection="ltr"
         android:gravity="center_vertical">
 
         <Button
             android:id="@+id/subtitle_offset_decrease"
+            style="@style/Button.Default"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textDirection="ltr"
             tools:text="-0.1 s" />
 
         <Button
             android:id="@+id/subtitle_offset_value"
+            style="@style/Button.Default"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="96dp"
+            android:textDirection="ltr"
             tools:text="+0.0 s" />
 
         <Button
             android:id="@+id/subtitle_offset_increase"
+            style="@style/Button.Default"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textDirection="ltr"
             tools:text="+0.1 s" />
     </LinearLayout>
 

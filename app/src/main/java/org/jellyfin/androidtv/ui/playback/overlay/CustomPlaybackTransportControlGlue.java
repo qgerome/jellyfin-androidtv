@@ -234,6 +234,11 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
     }
 
     void addMediaActions() {
+        // Actions are rebuilt on every item change (mediaInfoChanged); an open subtitle
+        // offset popup would show the previous item's (stale) value, so drop it here
+        if (subtitleOffsetAction != null)
+            subtitleOffsetAction.dismissPopup();
+
         if (primaryActionsAdapter.size() > 0)
             primaryActionsAdapter.clear();
         if (secondaryActionsAdapter.size() > 0)
